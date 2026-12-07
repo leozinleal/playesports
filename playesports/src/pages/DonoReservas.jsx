@@ -9,6 +9,9 @@ import './dono.css'
 
 const ABAS = [['pendente', 'Pendentes'], ['agendado', 'Agendadas'], ['finalizado', 'Finalizadas'], ['cancelado', 'Canceladas']]
 
+// true se o jogo já começou (aí não dá mais para cancelar)
+const jaComecou = (r) => new Date(`${r.data}T${String(r.horario_inicio).slice(0, 5)}:00`) <= new Date()
+
 export default function DonoReservas() {
   const nav = useNavigate()
   const [lista, setLista] = useState([])
@@ -17,6 +20,7 @@ export default function DonoReservas() {
   const [aba, setAba] = useState(ABAS.some(([k]) => k === inicial) ? inicial : 'pendente')
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
+  const [cancelando, setCancelando] = useState('')
 
   async function carregar() {
     const { data: u } = await supabase.auth.getUser()
@@ -37,6 +41,23 @@ export default function DonoReservas() {
     setErro('')
     const { error } = await supabase.from('reservas').update({ status: novoStatus }).eq('id', r.id)
     if (error) return setErro('Não foi possível responder: ' + error.message)
+    carregar()
+  }
+
+  // dono cancela uma reserva já confirmada; o n8n avisa o cliente no WhatsApp
+  async function cancelar(r) {
+    const ok = window.confirm(
+      `Cancelar a reserva de ${r.usuarios?.nome || 'cliente'} em ${dataBR(r.data)} às ${hhmm(r.horario_inicio)}h?\n\nO cliente será avisado pelo WhatsApp.`
+    )
+    if (!ok) return
+    setErro(''); setCancelando(r.id)
+    const { error } = await supabase
+      .from('reservas')
+      .update({ status: 'cancelado', cancelado_por: 'dono' })
+      .eq('id', r.id)
+      .eq('status', 'agendado')
+    setCancelando('')
+    if (error) return setErro('Não foi possível cancelar: ' + error.message)
     carregar()
   }
 
@@ -68,10 +89,17 @@ export default function DonoReservas() {
                 <button className="recusar" onClick={() => responder(r, 'cancelado')}>Recusar</button>
               </div>
             )}
+            {aba === 'agendado' && !jaComecou(r) && (
+              <div className="dono-resposta">
+                <button className="recusar" disabled={cancelando === r.id} onClick={() => cancelar(r)}>
+                  {cancelando === r.id ? 'Cancelando...' : 'Cancelar reserva'}
+                </button>
+              </div>
+            )}
           </div>
         ))}
-    </main>
-    <DonoNav />
-  </div>
+      </main>
+      <DonoNav />
+    </div>
   )
 }
