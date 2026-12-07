@@ -149,7 +149,7 @@ export default function Perfil() {
                   </>
                 ) : (
                   <form className="pf-form" onSubmit={trocarSenha}>
-                    <CamposSenha senha={s1} onSenha={setS1} confirma={s2} onConfirma={setS2} rotulo="Nova senha (mín. 6 caracteres)" rotuloConfirma="Repita a nova senha" />
+                    <CamposSenha senha={s1} onSenha={(e) => setS1(e.target.value)} confirma={s2} onConfirma={(e) => setS2(e.target.value)} rotulo="Nova senha (mín. 6 caracteres)" rotuloConfirma="Repita a nova senha" />
                     {msgSenha.texto && <p className="erro">{msgSenha.texto}</p>}
                     <button className="pf-bt p">Salvar nova senha</button>
                     <button type="button" className="pf-bt" onClick={() => { setSenhaAberta(false); setS1(''); setS2('') }}>Cancelar</button>
