@@ -14,6 +14,7 @@ import DonoReservas from './pages/DonoReservas'
 import Responder from './pages/Responder'
 import Suporte from './pages/Suporte'
 import RecuperarSenha from './pages/RecuperarSenha'
+
 import RedefinirSenha from './pages/RedefinirSenha'
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/reserva/:id" element={<DetalheReserva />} />
         <Route path="/perfil" element={<Perfil />} />
         <Route path="/dono" element={<DonoPainel />} />
+        <Route path="/dono/perfil" element={<Perfil />} />
         <Route path="/dono/cadastro" element={<DonoCadastro />} />
         <Route path="/dono/quadra/nova" element={<DonoQuadraNova />} />
         <Route path="/dono/reservas" element={<DonoReservas />} />

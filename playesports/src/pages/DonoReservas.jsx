@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
+import DonoNav from '../components/DonoNav'
 import Header from '../components/Header'
 import { brl, hhmm, dataBR, statusEfetivo } from '../utils'
 import './dono.css'
@@ -69,7 +70,8 @@ export default function DonoReservas() {
             )}
           </div>
         ))}
-      </main>
-    </div>
+    </main>
+    <DonoNav />
+  </div>
   )
 }

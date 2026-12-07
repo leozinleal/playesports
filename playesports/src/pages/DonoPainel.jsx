@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import Header from '../components/Header'
 import { brl, hhmm, dataBR, inicialDe, statusEfetivo, fimDaReserva, gerarSlots } from '../utils'
 import './dono-painel.css'
+import DonoNav from '../components/DonoNav'
 
 const p2 = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`
@@ -165,12 +166,12 @@ export default function DonoPainel() {
                 })}
               </section>
 
-              <button className="btn btn-verde pequeno dp-sair" onClick={sair}>Sair</button>
-                            <p className="dp-ajuda">Precisa de ajuda? <Link to="/suporte">Fale com o suporte</Link></p>
+              <p className="dp-ajuda">Precisa de ajuda? <Link to="/suporte">Fale com o suporte</Link></p>
             </div>
           </div>
         )}
       </main>
+      <DonoNav />
     </div>
   )
 }

@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
 import Header from '../components/Header'
 import BottomNav from '../components/BottomNav'
+import DonoNav from '../components/DonoNav'
 import { reduzirImagem, caminhoNoBucket } from '../imagem'
+import CamposSenha from '../components/CamposSenha'
 import { inicialDe, statusEfetivo, fimDaReserva } from '../utils'
 import './perfil.css'
 
@@ -32,6 +34,7 @@ export default function Perfil() {
       const { data: p } = await supabase.from('usuarios').select('*').eq('id', data.user.id).single()
       const perfil = p || { id: data.user.id, nome: data.user.email, email: data.user.email }
       setU(perfil); setNome(perfil.nome || ''); setFone(perfil.telefone || '')
+      if (perfil.tipo === 'dono') return
       const { data: rs } = await supabase.from('reservas').select('data, horario_inicio, horario_fim, status').eq('usuario_id', data.user.id)
       const lista = (rs || []).map((r) => ({ ...r, st: statusEfetivo(r) }))
       const futuras = lista.filter((r) => (r.st === 'agendado' || r.st === 'pendente') && fimDaReserva(r) > new Date())
@@ -98,6 +101,7 @@ export default function Perfil() {
     setMsgSenha({ tipo: 'ok', texto: 'Senha alterada ✓' })
   }
 
+  const dono = u?.tipo === 'dono'
   const desde = u?.criado_em ? `${MESES[new Date(u.criado_em).getMonth()]}/${new Date(u.criado_em).getFullYear()}` : ''
   const papel = u?.tipo === 'dono' ? 'Parceiro' : 'Jogador'
 
@@ -116,11 +120,11 @@ export default function Perfil() {
                 </div>
                 <h2>{u.nome}</h2>
                 <p>{papel}{desde && ` · membro desde ${desde}`}</p>
-                <div className="pf-st">
+                {!dono && <div className="pf-st">
                   <div><b>{numeros.total}</b><small>Reservas</small></div>
                   <div><b>{numeros.proximo}</b><small>Próximo jogo</small></div>
                   <div><b>{numeros.feitos}</b><small>Jogos feitos</small></div>
-                </div>
+                </div>}
                 <button type="button" className="pf-bt r pf-sair" onClick={sair}>Sair da conta</button>
               </section>
 
@@ -128,9 +132,9 @@ export default function Perfil() {
                 <h3>Dados pessoais</h3>
                 <form className="pf-form" onSubmit={salvar}>
                   <label>Nome<input value={nome} onChange={(e) => setNome(e.target.value)} required /></label>
+                  <label>E-mail<input value={u.email || ''} disabled /></label>
                   <div className="pf-2">
                     <label>Telefone / WhatsApp<input inputMode="tel" value={fone} onChange={(e) => setFone(e.target.value)} placeholder="51998783897" /></label>
-                    <label>E-mail<input value={u.email || ''} disabled /></label>
                   </div>
                   {msg.texto && <p className={msg.tipo === 'ok' ? 'pf-ok' : 'erro'} role="status">{msg.texto}</p>}
                   <button className="pf-bt p" disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar alterações'}</button>
@@ -145,8 +149,7 @@ export default function Perfil() {
                   </>
                 ) : (
                   <form className="pf-form" onSubmit={trocarSenha}>
-                    <label>Nova senha<input type="password" autoComplete="new-password" value={s1} onChange={(e) => setS1(e.target.value)} /></label>
-                    <label>Repita a nova senha<input type="password" autoComplete="new-password" value={s2} onChange={(e) => setS2(e.target.value)} /></label>
+                    <CamposSenha senha={s1} onSenha={setS1} confirma={s2} onConfirma={setS2} rotulo="Nova senha (mín. 6 caracteres)" rotuloConfirma="Repita a nova senha" />
                     {msgSenha.texto && <p className="erro">{msgSenha.texto}</p>}
                     <button className="pf-bt p">Salvar nova senha</button>
                     <button type="button" className="pf-bt" onClick={() => { setSenhaAberta(false); setS1(''); setS2('') }}>Cancelar</button>
@@ -157,7 +160,7 @@ export default function Perfil() {
           </div>
         )}
       </main>
-      <BottomNav />
+      {u && (dono ? <DonoNav /> : <BottomNav />)}
     </div>
   )
 }

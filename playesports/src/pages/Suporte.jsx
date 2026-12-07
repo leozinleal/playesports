@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import Header from '../components/Header'
 import BottomNav from '../components/BottomNav'
+import DonoNav from '../components/DonoNav'
 import { SUPORTE_WHATSAPP, SUPORTE_EMAIL, SUPORTE_HORARIO, SUPORTE_MENSAGEM } from '../config'
 import './suporte.css'
 
@@ -22,14 +23,14 @@ const IconPhone = () => <svg {...ico}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 
 const IconClock = () => <svg {...ico} width="14" height="14"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 
 export default function Suporte() {
-  const [mostrarNav, setMostrarNav] = useState(false)
+  const [tipo, setTipo] = useState('')
 
-  useEffect(() => {
-    // a barra de baixo é do cliente: não aparece para visitante nem para parceiro
+    useEffect(() => {
+    // dono vê a barra do parceiro, cliente vê a barra de cliente, visitante não vê barra
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return
       const { data: p } = await supabase.from('usuarios').select('tipo').eq('id', data.user.id).single()
-      setMostrarNav(p?.tipo !== 'dono')
+      setTipo(p?.tipo === 'dono' ? 'dono' : 'cliente')
     })
   }, [])
 
@@ -70,7 +71,8 @@ export default function Suporte() {
           </div>
         </div>
       </main>
-      {mostrarNav && <BottomNav />}
+      {tipo === 'dono' && <DonoNav />}
+      {tipo === 'cliente' && <BottomNav />}
     </div>
   )
 }
